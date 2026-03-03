@@ -7,6 +7,18 @@
     <persistence-unit name="bookstore-pu">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
+        <!-- ADD YOUR ENTITY CLASSES HERE -->
+        <class>csd214.bookstore.entities.ElectronicsEntity</class>
+        <class>csd214.bookstore.entities.SmartphoneEntity</class>
+
+        <!-- Also include any existing entities from the professor's example -->
+        <class>csd214.bookstore.entities.ProductEntity</class>
+        <class>csd214.bookstore.entities.BookEntity</class>
+        <class>csd214.bookstore.entities.MagazineEntity</class>
+        <class>csd214.bookstore.entities.DiscMagEntity</class>
+        <class>csd214.bookstore.entities.TicketEntity</class>
+        <class>csd214.bookstore.entities.PublicationEntity</class>
+
         <properties>
             <!-- Database Connection (Matches Docker Port 3333) -->
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver" />

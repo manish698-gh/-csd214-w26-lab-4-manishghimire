@@ -85,6 +85,7 @@ public class App {
         System.out.println("4. Ticket");
         System.out.println("5. Pen");
         System.out.println("6. Notebook");
+        System.out.println("7. Smartphone");  // ADD THIS LINE
         System.out.println("99. Back");
 
         int choice = getIntInput();
@@ -97,8 +98,7 @@ public class App {
             switch(choice) {
                 case 1:
                     Book bPojo = new Book();
-                    bPojo.initialize(input); // Use POJO for input
-                    // Map to Entity
+                    bPojo.initialize(input);
                     BookEntity bEnt = new BookEntity();
                     bEnt.setTitle(bPojo.getTitle());
                     bEnt.setPrice(bPojo.getPrice());
@@ -158,6 +158,18 @@ public class App {
                     nEnt.setName(nPojo.getPageCount() + "pg " + nPojo.getBrand() + " Notebook");
                     em.persist(nEnt);
                     break;
+                case 7:  // ADD THIS CASE
+                    Smartphone sPojo = new Smartphone();
+                    sPojo.initialize(input);
+                    SmartphoneEntity sEnt = new SmartphoneEntity(
+                            sPojo.getBrand(),
+                            sPojo.getWarrantyMonths(),
+                            sPojo.getCameraMP(),
+                            sPojo.getPrice()
+                    );
+                    sEnt.setName(sPojo.getBrand() + " " + sPojo.getCameraMP() + "MP Smartphone");
+                    em.persist(sEnt);
+                    break;
                 default:
                     System.out.println("Invalid type.");
             }
@@ -175,7 +187,6 @@ public class App {
     // 2. LIST ITEMS (Query Entities)
     // ==========================================
     public void listAny() {
-        // Query database for all products
         List<ProductEntity> results = em.createQuery("SELECT p FROM ProductEntity p", ProductEntity.class).getResultList();
 
         System.out.println("\n--- Inventory List (" + results.size() + ") ---");
@@ -206,12 +217,10 @@ public class App {
         try {
             tx.begin();
 
-            // Manual Mapping: Entity -> POJO to use 'edit()' method
             if (entity instanceof BookEntity) {
                 BookEntity be = (BookEntity) entity;
                 Book pojo = new Book(be.getAuthor(), be.getTitle(), be.getPrice(), be.getCopies());
-                pojo.edit(input); // User interaction
-                // Map Back
+                pojo.edit(input);
                 be.setAuthor(pojo.getAuthor());
                 be.setTitle(pojo.getTitle());
                 be.setPrice(pojo.getPrice());
@@ -225,7 +234,21 @@ public class App {
                 pe.setPrice(pojo.getPrice());
                 pe.setColor(pojo.getColor());
             }
-            // ... (Other types would follow similar pattern) ...
+            else if (entity instanceof SmartphoneEntity) {  // ADD THIS BLOCK
+                SmartphoneEntity se = (SmartphoneEntity) entity;
+                Smartphone pojo = new Smartphone(
+                        se.getBrand(),
+                        se.getWarrantyMonths(),
+                        se.getCameraMP(),
+                        se.getPrice()
+                );
+                pojo.edit(input);
+                se.setBrand(pojo.getBrand());
+                se.setWarrantyMonths(pojo.getWarrantyMonths());
+                se.setCameraMP(pojo.getCameraMP());
+                se.setPrice(pojo.getPrice());
+                se.setName(pojo.getBrand() + " " + pojo.getCameraMP() + "MP Smartphone");
+            }
             else {
                 System.out.println("Editing not fully implemented for this type in this demo.");
             }
@@ -274,15 +297,11 @@ public class App {
         EntityTransaction tx = em.getTransaction();
         tx.begin();
 
-        // Business Logic
         if (item instanceof PublicationEntity) {
             PublicationEntity pub = (PublicationEntity) item;
             if (pub.getCopies() > 0) {
                 pub.setCopies(pub.getCopies() - 1);
                 System.out.println("Sold: " + pub.getTitle());
-                // Add to transient cash till
-                // Since Entities don't implement SaleableItem, we handle price manually
-                // Or create a wrapper. simpler here:
                 cashTill.sellItem(new SaleableItem() {
                     public void sellItem() {}
                     public double getPrice() { return pub.getPrice(); }
@@ -311,7 +330,6 @@ public class App {
         tx.begin();
 
         for (int i = 0; i < 3; i++) {
-            // Book
             BookEntity b = new BookEntity();
             b.setAuthor(faker.book().author());
             b.setTitle(faker.book().title());
@@ -319,7 +337,6 @@ public class App {
             b.setCopies(faker.number().numberBetween(1, 20));
             em.persist(b);
 
-            // Ticket
             TicketEntity t = new TicketEntity();
             String band = faker.rockBand().name();
             t.setDescription("Concert: " + band);
@@ -327,13 +344,22 @@ public class App {
             t.setName("Ticket: " + band);
             em.persist(t);
 
-            // Pen
             PenEntity p = new PenEntity();
             p.setBrand(faker.company().name());
             p.setColor(faker.color().name());
             p.setPrice(faker.number().randomDouble(2, 1, 5));
             p.setName("Pen " + p.getBrand());
             em.persist(p);
+
+            // ADD THIS - Populate a sample smartphone
+            SmartphoneEntity s = new SmartphoneEntity(
+                    faker.company().name(),
+                    faker.number().numberBetween(12, 24),
+                    faker.number().numberBetween(12, 108),
+                    faker.number().randomDouble(2, 299, 999)
+            );
+            s.setName(s.getBrand() + " " + s.getCameraMP() + "MP Smartphone");
+            em.persist(s);
         }
 
         tx.commit();
