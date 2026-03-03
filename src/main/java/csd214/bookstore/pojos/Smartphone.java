@@ -6,7 +6,7 @@ import java.util.Objects;
 public class Smartphone extends Electronics {
     private int cameraMP;
 
-    // No-arg constructor
+
     public Smartphone() {
         super();
     }

@@ -8,12 +8,12 @@ public abstract class ElectronicsEntity extends ProductEntity {
     private int warrantyMonths;
     private String brand;
 
-    // No-arg constructor (REQUIRED by JPA!)
+
     public ElectronicsEntity() {}
 
-    // Modified constructor - use setName() and setPrice() instead of super(price)
+
     public ElectronicsEntity(String brand, int warrantyMonths, double price) {
-        super();  // Calls ProductEntity() constructor which generates productId
+        super();
         this.brand = brand;
         this.warrantyMonths = warrantyMonths;
         setPrice(price);  // Use setter instead of constructor

@@ -112,4 +112,5 @@ public class JpaSmartphoneApp {
         em.getTransaction().commit();
         em.close();
     }
+
 }
